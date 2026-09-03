@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Corinthians Analytics</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/prop-types@15/prop-types.min.js"></script>
+<script crossorigin src="https://unpkg.com/recharts@2/umd/Recharts.js"></script>
+<script crossorigin src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; background: #050505; }
+  * { box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useMemo } = React;
+const {
+  AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
+  Cell, PieChart, Pie,
+} = Recharts;
+
+const Icon = ({ d, size = 14, color = "currentColor", strokeWidth = 1.8, viewBox = "0 0 24 24" }) => (
+  <svg width={size} height={size} viewBox={viewBox} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <path d={d} />
+  </svg>
+);
+const IconMore = (p) => <Icon {...p} d="M4 12h.01M12 12h.01M20 12h.01" />;
+const IconFilter = (p) => <Icon {...p} d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" />;
+const IconTrophy = (p) => <Icon {...p} d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4zM7 4H3v2a4 4 0 0 0 4 4M17 4h4v2a4 4 0 0 1-4 4" />;
+const IconUsers = (p) => <Icon {...p} d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />;
+const IconUpload = (p) => <Icon {...p} d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />;
+const IconX = (p) => <Icon {...p} d="M18 6L6 18M6 6l12 12" />;
+const IconTerminal = (p) => <Icon {...p} d="M4 17l6-6-6-6M12 19h8" />;
+
+
+const competicoes = {
+  brasileirao: { label: "Brasileirão", jogos: 14, vitorias: 9, empates: 3, derrotas: 2, golsPro: 24, golsContra: 14, pontos: 30 },
+  copadobrasil: { label: "Copa do Brasil", jogos: 4, vitorias: 3, empates: 0, derrotas: 1, golsPro: 8, golsContra: 4, pontos: 9 },
+  libertadores: { label: "Libertadores", jogos: 6, vitorias: 3, empates: 2, derrotas: 1, golsPro: 9, golsContra: 6, pontos: 11 },
+};
+
+const pontosPorRodada = [
+  { rodada: "R1", pontos: 3 }, { rodada: "R2", pontos: 6 }, { rodada: "R3", pontos: 7 },
+  { rodada: "R4", pontos: 10 }, { rodada: "R5", pontos: 13 }, { rodada: "R6", pontos: 16 },
+  { rodada: "R7", pontos: 17 }, { rodada: "R8", pontos: 20 }, { rodada: "R9", pontos: 20 },
+  { rodada: "R10", pontos: 23 }, { rodada: "R11", pontos: 26 }, { rodada: "R12", pontos: 27 },
+  { rodada: "R13", pontos: 30 }, { rodada: "R14", pontos: 30 },
+];
+
+const artilheiros = [
+  { nome: "Atacante A", gols: 9, partidas: 14 },
+  { nome: "Meia B", gols: 5, partidas: 13 },
+  { nome: "Ponta C", gols: 4, partidas: 12 },
+  { nome: "Atacante D", gols: 3, partidas: 8 },
+  { nome: "Volante E", gols: 2, partidas: 14 },
+];
+
+const resultados = [
+  { id: "V", nome: "Vitórias", valor: 9 },
+  { id: "E", nome: "Empates", valor: 3 },
+  { id: "D", nome: "Derrotas", valor: 2 },
+];
+
+const publico = [
+  { rodada: "R9", pagantes: 38400 }, { rodada: "R10", pagantes: 41200 },
+  { rodada: "R11", pagantes: 47850 }, { rodada: "R12", pagantes: 35100 },
+  { rodada: "R13", pagantes: 44700 }, { rodada: "R14", pagantes: 48900 },
+];
+
+const ultimosJogos = [
+  { adversario: "Adversário 1", competicao: "Brasileirão", placar: "2 x 0", resultado: "V", publico: 44700 },
+  { adversario: "Adversário 2", competicao: "Libertadores", placar: "1 x 1", resultado: "E", publico: 38200 },
+  { adversario: "Adversário 3", competicao: "Brasileirão", placar: "3 x 1", resultado: "V", publico: 48900 },
+  { adversario: "Adversário 4", competicao: "Copa do Brasil", placar: "0 x 1", resultado: "D", publico: 29500 },
+  { adversario: "Adversário 5", competicao: "Brasileirão", placar: "2 x 1", resultado: "V", publico: 41200 },
+];
+
+const BG = "#050505";
+const PANEL = "#0D0D0D";
+const BORDER = "#232323";
+const TXT = "#FAFAFA";
+const TXT_MUTED = "#8A8A8A";
+const WHITE = "#FFFFFF";
+const RED = "#EE1C25";
+const GRAY = "#4A4A4A";
+
+const RESULTADO_COR = { V: WHITE, E: TXT_MUTED, D: RED };
+
+function Card({ title, accent = WHITE, className = "", children, style = {} }) {
+  return (
+    <div className={`relative pbi-card ${className}`} style={{ background: PANEL, border: `1px solid ${BORDER}`, borderLeft: `3px solid ${accent}`, ...style }}>
+      <div className="flex items-center justify-between px-3.5 pt-3 pb-1.5">
+        <span style={{ fontSize: 12, color: TXT_MUTED, fontFamily: "'JetBrains Mono', monospace" }}>{title}</span>
+        <IconMore size={14} color={TXT_MUTED} />
+      </div>
+      <div className="px-3.5 pb-3.5" style={{ height: "calc(100% - 34px)" }}>{children}</div>
+    </div>
+  );
+}
+
+function PbiTooltip({ active, payload, label }) {
+  if (!active || !payload || !payload.length) return null;
+  return (
+    <div style={{ background: "#000000", border: `1px solid ${BORDER}`, padding: "8px 10px", fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>
+      <div style={{ color: TXT, marginBottom: 3 }}>{label}</div>
+      {payload.map((p, i) => (
+        <div key={i} style={{ color: p.color || TXT_MUTED }}>{p.name}: {typeof p.value === "number" ? p.value.toLocaleString("pt-BR") : p.value}</div>
+      ))}
+    </div>
+  );
+}
+
+function LogoSlot({ logoUrl, onUpload, onClear }) {
+  if (logoUrl) {
+    return (
+      <div className="relative" style={{ width: 60, height: 60, flexShrink: 0 }}>
+        <img src={logoUrl} alt="Escudo do time" style={{ width: 60, height: 60, borderRadius: "50%", objectFit: "cover", border: `2px solid ${WHITE}` }} />
+        <button onClick={onClear} className="pbi-clear" style={{ position: "absolute", top: -5, right: -5, width: 18, height: 18, borderRadius: "50%", background: "#000", border: `1px solid ${BORDER}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+          <IconX size={10} color={TXT_MUTED} />
+        </button>
+      </div>
+    );
+  }
+  return (
+    <label className="pbi-logo-slot" style={{ width: 60, height: 60, borderRadius: "50%", flexShrink: 0, border: `2px dashed ${BORDER}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: "pointer", gap: 2 }} title="Inserir escudo do time">
+      <IconUpload size={15} color={TXT_MUTED} />
+      <span style={{ fontSize: 6.5, color: TXT_MUTED, textAlign: "center", lineHeight: 1 }}>escudo</span>
+      <input type="file" accept="image/*" onChange={onUpload} style={{ display: "none" }} />
+    </label>
+  );
+}
+
+function CorinthiansAnalytics() {
+  const [competicao, setCompeticao] = useState("brasileirao");
+  const [logoUrl, setLogoUrl] = useState("1-escudo-do-corinthians.webp");
+  const [scorerAtivo, setScorerAtivo] = useState(null);
+  const [jogoAtivo, setJogoAtivo] = useState(null);
+
+  const handleLogoUpload = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => setLogoUrl(ev.target.result);
+    reader.readAsDataURL(file);
+  };
+
+  const stats = competicoes[competicao];
+  const aproveitamento = useMemo(() => ((stats.pontos / (stats.jogos * 3)) * 100).toFixed(1), [stats]);
+  const saldoGols = stats.golsPro - stats.golsContra;
+  const maxGols = Math.max(...artilheiros.map((a) => a.gols));
+
+  return (
+    <div className="pbi-scanlines" style={{ background: BG, color: TXT, fontFamily: "'Space Grotesk', sans-serif", minHeight: "100vh", width: "100%" }}>
+      <div className="px-6 pt-10 pb-8 md:px-12 md:pt-12" style={{ maxWidth: 1180, margin: "0 auto", backgroundImage: "radial-gradient(circle, #1A1A1A 1px, transparent 1px)", backgroundSize: "20px 20px" }}>
+        <div className="flex items-center gap-2 mb-4" style={{ color: TXT_MUTED }}>
+          <IconTerminal size={14} strokeWidth={1.8} color={RED} />
+          <span style={{ fontSize: 11.5, fontFamily: "'JetBrains Mono', monospace" }}>&gt; corinthians.dashboard --temporada=2026</span>
+          <span className="flex items-center gap-1.5 ml-2" style={{ fontSize: 10.5, color: TXT_MUTED, fontFamily: "'JetBrains Mono', monospace" }}>
+            <span className="pbi-live-dot" style={{ width: 6, height: 6, borderRadius: "50%", background: RED, display: "inline-block" }} />
+            dados atualizados
+          </span>
+        </div>
+
+        <div className="flex items-center gap-5 flex-wrap">
+          <LogoSlot logoUrl={logoUrl} onUpload={handleLogoUpload} onClear={() => setLogoUrl(null)} />
+          <div>
+            <h1 style={{ fontSize: "clamp(1.8rem, 4vw, 2.7rem)", fontWeight: 500, lineHeight: 1.15, color: WHITE }}>Corinthians Analytics</h1>
+            <p style={{ marginTop: 6, maxWidth: 560, fontSize: 14.5, color: TXT_MUTED }}>Desempenho por competição, evolução na tabela e artilharia da temporada.</p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 mt-6">
+          <span className="flex items-center gap-1.5 px-2.5 py-1" style={{ fontSize: 11.5, color: TXT_MUTED, fontFamily: "'JetBrains Mono', monospace" }}>
+            <IconFilter size={12} /> competição
+          </span>
+          {Object.entries(competicoes).map(([key, c]) => (
+            <button key={key} onClick={() => setCompeticao(key)} className="pbi-filter" style={{ fontSize: 11.5, fontFamily: "'JetBrains Mono', monospace", padding: "5px 12px", background: competicao === key ? "#161010" : "transparent", border: `1px solid ${competicao === key ? RED : BORDER}`, color: competicao === key ? RED : TXT_MUTED, cursor: "pointer" }}>
+              {c.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="px-6 md:px-12 grid gap-3 md:grid-cols-5" style={{ maxWidth: 1180, margin: "0 auto" }}>
+        <Card title="jogos" accent={WHITE}>
+          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 30, fontWeight: 700 }}>{stats.jogos}</div>
+          <div style={{ fontSize: 11, color: TXT_MUTED, marginTop: 4 }}>{competicoes[competicao].label}</div>
+        </Card>
+        <Card title="vitorias" accent={WHITE}>
+          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 30, fontWeight: 700 }}>{stats.vitorias}</div>
+          <div style={{ fontSize: 11, color: TXT_MUTED, marginTop: 4 }}>{stats.empates} empates · {stats.derrotas} derrotas</div>
+        </Card>
+        <Card title="saldo_de_gols" accent={WHITE}>
+          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 30, fontWeight: 700 }}>{saldoGols > 0 ? `+${saldoGols}` : saldoGols}</div>
+          <div style={{ fontSize: 11, color: TXT_MUTED, marginTop: 4 }}>{stats.golsPro} pró · {stats.golsContra} contra</div>
+        </Card>
+        <Card title="pontos" accent={WHITE}>
+          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 30, fontWeight: 700 }}>{stats.pontos}</div>
+          <div style={{ fontSize: 11, color: TXT_MUTED, marginTop: 4 }}>de {stats.jogos * 3} possíveis</div>
+        </Card>
+        <Card title="aproveitamento" accent={RED}>
+          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 30, fontWeight: 700, color: RED }}>{aproveitamento}%</div>
+          <div style={{ fontSize: 11, color: TXT_MUTED, marginTop: 4 }}>pontos conquistados</div>
+        </Card>
+      </div>
+
+      <div className="px-6 md:px-12 py-6 grid gap-3 md:grid-cols-5" style={{ maxWidth: 1180, margin: "0 auto" }}>
+        <Card title="evolucao_de_pontos · brasileirao" accent={WHITE} className="md:col-span-3" style={{ minHeight: 260 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={pontosPorRodada} margin={{ top: 10, right: 14, left: -14, bottom: 4 }}>
+              <defs>
+                <linearGradient id="whiteFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={WHITE} stopOpacity={0.28} />
+                  <stop offset="100%" stopColor={WHITE} stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="rodada" stroke={TXT_MUTED} fontSize={10.5} tickLine={false} axisLine={{ stroke: BORDER }} />
+              <YAxis stroke={TXT_MUTED} fontSize={11} tickLine={false} axisLine={false} width={28} />
+              <Tooltip content={<PbiTooltip />} />
+              <Area type="monotone" dataKey="pontos" name="pontos" stroke={WHITE} strokeWidth={2.4} fill="url(#whiteFill)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </Card>
+
+        <Card title="resultados_brasileirao" accent={RED} className="md:col-span-2" style={{ minHeight: 260 }}>
+          <div className="flex items-center h-full gap-4">
+            <div style={{ width: 130, height: 130 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={resultados} dataKey="valor" nameKey="nome" innerRadius="55%" outerRadius="95%" paddingAngle={2}>
+                    {resultados.map((r) => <Cell key={r.id} fill={RESULTADO_COR[r.id]} />)}
+                  </Pie>
+                  <Tooltip content={<PbiTooltip />} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="flex flex-col gap-2">
+              {resultados.map((r) => (
+                <div key={r.id} className="flex items-center gap-2" style={{ fontSize: 11.5, fontFamily: "'JetBrains Mono', monospace" }}>
+                  <span style={{ width: 8, height: 8, background: RESULTADO_COR[r.id], display: "inline-block" }} />
+                  {r.nome} · {r.valor}
+                </div>
+              ))}
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <div className="px-6 md:px-12 pb-6 grid gap-3 md:grid-cols-5" style={{ maxWidth: 1180, margin: "0 auto" }}>
+        <Card title="artilharia_da_temporada · clique p/ detalhar" accent={WHITE} className="md:col-span-3" style={{ minHeight: 240 }}>
+          <div className="flex flex-col gap-2.5 pt-2 h-full justify-center">
+            {artilheiros.map((a, i) => (
+              <div key={a.nome}>
+                <div className="flex items-center gap-3 pbi-row" onClick={() => setScorerAtivo(scorerAtivo === a.nome ? null : a.nome)} style={{ borderLeft: scorerAtivo === a.nome ? `2px solid ${RED}` : "2px solid transparent", paddingLeft: 6 }}>
+                  <span style={{ fontSize: 11.5, width: 94, flexShrink: 0, color: TXT_MUTED, fontFamily: "'JetBrains Mono', monospace" }}>{a.nome}</span>
+                  <div style={{ flex: 1, height: 14, background: "#181818", position: "relative" }}>
+                    <div style={{ width: `${(a.gols / maxGols) * 100}%`, height: "100%", background: i === 0 ? WHITE : GRAY, transition: "width .3s ease" }} />
+                  </div>
+                  <span style={{ fontSize: 12, width: 46, textAlign: "right", fontFamily: "'JetBrains Mono', monospace" }}>{a.gols} gols</span>
+                </div>
+                {scorerAtivo === a.nome && (
+                  <div style={{ fontSize: 10.5, color: TXT_MUTED, fontFamily: "'JetBrains Mono', monospace", paddingLeft: 106, marginTop: 3 }}>
+                    {a.partidas} jogos · média de {(a.gols / a.partidas).toFixed(2)} gols/jogo
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        <Card title="publico_pagante · ultimos_jogos" accent={WHITE} className="md:col-span-2" style={{ minHeight: 240 }}>
+          <div className="flex items-center gap-2 mb-2" style={{ color: TXT_MUTED, fontSize: 11 }}>
+            <IconUsers size={13} /> Neo Química Arena
+          </div>
+          <ResponsiveContainer width="100%" height="85%">
+            <BarChart data={publico} margin={{ top: 6, right: 8, left: -14, bottom: 4 }}>
+              <XAxis dataKey="rodada" stroke={TXT_MUTED} fontSize={10} tickLine={false} axisLine={{ stroke: BORDER }} />
+              <YAxis stroke={TXT_MUTED} fontSize={10} tickLine={false} axisLine={false} width={36} />
+              <Tooltip content={<PbiTooltip />} cursor={{ fill: "#181818" }} />
+              <Bar dataKey="pagantes" name="pagantes" fill={WHITE} opacity={0.85} radius={[2, 2, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </Card>
+      </div>
+
+      <div className="px-6 md:px-12 pb-6" style={{ maxWidth: 1180, margin: "0 auto" }}>
+        <Card title="ultimos_5_jogos · clique p/ detalhar" accent={RED} style={{ minHeight: 200 }}>
+          <div className="pt-1.5">
+            <div className="grid" style={{ gridTemplateColumns: "1.6fr 1fr 1fr 0.7fr", fontSize: 11, borderBottom: `2px solid ${BORDER}`, paddingBottom: 6, fontWeight: 600, fontFamily: "'JetBrains Mono', monospace", color: TXT_MUTED }}>
+              <span>adversário</span><span>competição</span><span>placar</span><span>resultado</span>
+            </div>
+            {ultimosJogos.map((j, i) => (
+              <div key={i}>
+                <div className="grid items-center pbi-row" onClick={() => setJogoAtivo(jogoAtivo === i ? null : i)} style={{ gridTemplateColumns: "1.6fr 1fr 1fr 0.7fr", fontSize: 12, padding: "8px 4px", background: i % 2 === 0 ? "#0F0F0F" : "transparent", borderLeft: jogoAtivo === i ? `2px solid ${RED}` : "2px solid transparent" }}>
+                  <span>{j.adversario}</span>
+                  <span style={{ color: TXT_MUTED }}>{j.competicao}</span>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{j.placar}</span>
+                  <span style={{ color: RESULTADO_COR[j.resultado], fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>{j.resultado}</span>
+                </div>
+                {jogoAtivo === i && (
+                  <div style={{ fontSize: 10.5, color: TXT_MUTED, fontFamily: "'JetBrains Mono', monospace", padding: "2px 4px 6px" }}>
+                    público pagante: {j.publico.toLocaleString("pt-BR")}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      <div className="px-6 md:px-12 pb-12 pt-4" style={{ maxWidth: 1180, margin: "0 auto", borderTop: `1px solid ${BORDER}` }}>
+        <div className="flex items-center gap-2 pt-5" style={{ fontSize: 11.5, color: TXT_MUTED, fontFamily: "'JetBrains Mono', monospace" }}>
+          <IconTrophy size={13} color={RED} />
+           Dados ilustrativos, não representam resultados reais
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const style = document.createElement("style");
+style.innerHTML = `
+  .flex { display: flex; } .items-center { align-items: center; } .justify-between { justify-content: space-between; }
+  .justify-center { justify-content: center; } .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; }
+  .grid { display: grid; } .relative { position: relative; } .gap-1\\.5 { gap: 6px; } .gap-2 { gap: 8px; }
+  .gap-2\\.5 { gap: 10px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; } .gap-5 { gap: 20px; }
+  .mb-4 { margin-bottom: 16px; } .mt-6 { margin-top: 24px; } .ml-2 { margin-left: 8px; }
+  .px-3\\.5 { padding-left: 14px; padding-right: 14px; } .pt-3 { padding-top: 12px; } .pb-1\\.5 { padding-bottom: 6px; }
+  .pb-3\\.5 { padding-bottom: 14px; } .px-6 { padding-left: 24px; padding-right: 24px; }
+  .pt-10 { padding-top: 40px; } .pb-8 { padding-bottom: 32px; } .pb-6 { padding-bottom: 24px; }
+  .pb-12 { padding-bottom: 48px; } .pt-4 { padding-top: 16px; } .py-6 { padding-top: 24px; padding-bottom: 24px; }
+  .pt-1\\.5 { padding-top: 6px; } .pt-2 { padding-top: 8px; }
+  .h-full { height: 100%; } .w-full { width: 100%; }
+  @media (min-width: 768px) {
+    .md\\:px-12 { padding-left: 48px; padding-right: 48px; }
+    .md\\:pt-12 { padding-top: 48px; }
+    .md\\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0,1fr)); }
+    .md\\:col-span-3 { grid-column: span 3 / span 3; }
+    .md\\:col-span-2 { grid-column: span 2 / span 2; }
+  }
+  @media (max-width: 767px) { .grid.md\\:grid-cols-5 { grid-template-columns: 1fr; } }
+  @keyframes pbiPulse { 0% { opacity:1; transform:scale(1);} 50% {opacity:.35; transform:scale(1.5);} 100% {opacity:1; transform:scale(1);} }
+  .pbi-live-dot { animation: pbiPulse 1.7s infinite ease-in-out; }
+  .pbi-card { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .pbi-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(238,28,37,0.16), 0 0 0 1px rgba(255,255,255,0.04) inset; border-color: #3A3A3A; }
+  .pbi-filter { transition: all .15s ease; }
+  .pbi-filter:hover { border-color: #EE1C25 !important; color: #EE1C25 !important; }
+  .pbi-row { transition: background .12s ease, border-color .12s ease; cursor: pointer; }
+  .pbi-row:hover { background: #161616 !important; }
+  .pbi-logo-slot { transition: border-color .15s ease, background .15s ease; }
+  .pbi-logo-slot:hover { border-color: #EE1C25; background: #150808; }
+  .pbi-clear:hover { border-color: #EE1C25 !important; }
+  .pbi-scanlines { background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 3px); }
+`;
+document.head.appendChild(style);
+
+ReactDOM.createRoot(document.getElementById("root")).render(<CorinthiansAnalytics />);
+</script>
+</body>
+</html>
