@@ -1,2 +1,2 @@
 # Corinthians-analytics
-A project focused on analyzing Corinthians statistics and data.
+Data analysis project focused on exploring Corinthians statistics and performance through data visualization and analysis.
