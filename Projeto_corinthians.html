@@ -43,8 +43,8 @@ const IconTerminal = (p) => <Icon {...p} d="M4 17l6-6-6-6M12 19h8" />;
 
 const competicoes = {
   brasileirao: { label: "Brasileirão", jogos: 38, vitorias: 12, empates: 11, derrotas: 15, golsPro: 47, golsContra: 44, pontos: 47 },
-  copadobrasil: { label: "Copa do Brasil", jogos: 4, vitorias: 3, empates: 0, derrotas: 1, golsPro: 8, golsContra: 4, pontos: 9 },
-  libertadores: { label: "Libertadores", jogos: 6, vitorias: 3, empates: 2, derrotas: 1, golsPro: 9, golsContra: 6, pontos: 11 },
+  copadobrasil: { label: "Copa do Brasil", jogos: 4, vitorias: 3, empates: 0, derrotas: 1, golsPro: 4, golsContra: 3, pontos: 9 },
+  libertadores: { label: "Libertadores", jogos: 10, vitorias: 4, empates: 4, derrotas: 2, golsPro: 10, golsContra: 6, pontos: 16 },
 };
 
 const pontosPorRodada = [   { rodada: "R1", pontos: 0 }, { rodada: "R2", pontos: 3 }, { rodada: "R3", pontos: 6 },   
@@ -387,7 +387,7 @@ function CorinthiansAnalytics() {
       <div className="px-6 md:px-12 pb-12 pt-4" style={{ maxWidth: 1280, margin: "0 auto", borderTop: `1px solid ${BORDER}` }}>
         <div className="flex items-center gap-2 pt-5" style={{ fontSize: 11.5, color: TXT_MUTED, fontFamily: "'JetBrains Mono', monospace" }}>
           <IconTrophy size={13} color={RED} />
-           Brasileirão: dados reais (CBF, 2026) · demais competições: ilustrativos
+           Dados reais: Brasileirão, Libertadores e Copa do Brasil (CBF / Conmebol, 2026)
         </div>
       </div>
     </div>
