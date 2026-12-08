@@ -22,7 +22,7 @@
 const { useState, useMemo } = React;
 const {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  Cell, PieChart, Pie,
+  Cell, PieChart, Pie, LabelList,
 } = Recharts;
 
 const Icon = ({ d, size = 14, color = "currentColor", strokeWidth = 1.8, viewBox = "0 0 24 24" }) => (
@@ -52,13 +52,21 @@ const artilheiros = [ { nome: "Yuri Alberto", gols: 11, partidas: 40 }, { nome: 
 const resultados = [ { id: "V", nome: "Vitórias", valor: 12 }, { id: "E", nome: "Empates", valor: 11 }, { id: "D", nome: "Derrotas", valor: 15 }, ];
 
 const publico = [
-  { rodada: "R9", pagantes: 38400 }, { rodada: "R10", pagantes: 41200 },
-  { rodada: "R11", pagantes: 47850 }, { rodada: "R12", pagantes: 35100 },
-  { rodada: "R13", pagantes: 44700 }, { rodada: "R14", pagantes: 48900 },
+  { rodada: "R25", pagantes: 47099 }, { rodada: "R28", pagantes: 38285 },
+  { rodada: "R31", pagantes: 40765 }, { rodada: "R33", pagantes: 43842 },
+  { rodada: "R35", pagantes: 43190 }, { rodada: "R37", pagantes: 46432 },
 ];
 
 const ultimosJogos = [ { adversario: "São Paulo", competicao: "Brasileirão", placar: "0 x 0", resultado: "E", estadio: "Vila Belmiro" }, { adversario: "Botafogo", competicao: "Brasileirão", placar: "4 x 0", resultado: "V", estadio: "Neo Química Arena" }, { adversario: "Atlético-MG", competicao: "Brasileirão", placar: "1 x 1", resultado: "E", estadio: "Arena MRV" }, { adversario: "Grêmio", competicao: "Brasileirão", placar: "3 x 1", resultado: "V", estadio: "Neo Química Arena" }, { adversario: "Remo", competicao: "Brasileirão", placar: "0 x 3", resultado: "V", estadio: "Mangueirão" }, ];
 
+const classificacao = [
+  { pos: 1, time: "Flamengo", pts: 82, v: 24, e: 10, d: 4, sg: 43 },
+  { pos: 2, time: "Palmeiras", pts: 75, v: 21, e: 12, d: 5, sg: 35 },
+  { pos: 3, time: "Cruzeiro", pts: 72, v: 22, e: 6, d: 10, sg: 11 },
+  { pos: 4, time: "Fluminense", pts: 63, v: 18, e: 9, d: 11, sg: 13 },
+  { pos: 5, time: "Bahia", pts: 60, v: 16, e: 12, d: 10, sg: 6 },
+  { pos: 12, time: "Corinthians", pts: 47, v: 12, e: 11, d: 15, sg: 3, destaque: true },
+];
 const BG = "#050505";
 const PANEL = "#0D0D0D";
 const BORDER = "#232323";
@@ -135,7 +143,7 @@ function CorinthiansAnalytics() {
 
   return (
     <div className="pbi-scanlines" style={{ background: BG, color: TXT, fontFamily: "'Space Grotesk', sans-serif", minHeight: "100vh", width: "100%" }}>
-      <div className="px-6 pt-10 pb-8 md:px-12 md:pt-12" style={{ maxWidth: 1180, margin: "0 auto", backgroundImage: "radial-gradient(circle, #1A1A1A 1px, transparent 1px)", backgroundSize: "20px 20px" }}>
+      <div className="px-6 pt-10 pb-8 md:px-12 md:pt-12" style={{ maxWidth: 1280, margin: "0 auto", backgroundImage: "radial-gradient(circle, #1A1A1A 1px, transparent 1px)", backgroundSize: "20px 20px" }}>
         <div className="flex items-center gap-2 mb-4" style={{ color: TXT_MUTED }}>
           <IconTerminal size={14} strokeWidth={1.8} color={RED} />
           <span style={{ fontSize: 11.5, fontFamily: "'JetBrains Mono', monospace" }}>&gt; corinthians.dashboard --temporada=2026</span>
@@ -165,7 +173,7 @@ function CorinthiansAnalytics() {
         </div>
       </div>
 
-      <div className="px-6 md:px-12 grid gap-3 md:grid-cols-5" style={{ maxWidth: 1180, margin: "0 auto" }}>
+      <div className="px-6 md:px-12 grid gap-3 md:grid-cols-5" style={{ maxWidth: 1280, margin: "0 auto" }}>
         <Card title="jogos" accent={WHITE}>
           <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 30, fontWeight: 700 }}>{stats.jogos}</div>
           <div style={{ fontSize: 11, color: TXT_MUTED, marginTop: 4 }}>{competicoes[competicao].label}</div>
@@ -188,10 +196,10 @@ function CorinthiansAnalytics() {
         </Card>
       </div>
 
-      <div className="px-6 md:px-12 py-6 grid gap-3 md:grid-cols-5" style={{ maxWidth: 1180, margin: "0 auto" }}>
+      <div className="px-6 md:px-12 py-6 grid gap-3 md:grid-cols-5" style={{ maxWidth: 1280, margin: "0 auto" }}>
         <Card title="evolucao_de_pontos · brasileirao" accent={WHITE} className="md:col-span-3" style={{ minHeight: 260 }}>
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={pontosPorRodada} margin={{ top: 10, right: 14, left: -14, bottom: 4 }}>
+            <AreaChart data={pontosPorRodada} margin={{ top: 10, right: 14, left: 0, bottom: 4 }}>
               <defs>
                 <linearGradient id="whiteFill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor={WHITE} stopOpacity={0.28} />
@@ -199,7 +207,7 @@ function CorinthiansAnalytics() {
                 </linearGradient>
               </defs>
               <XAxis dataKey="rodada" stroke={TXT_MUTED} fontSize={10.5} tickLine={false} axisLine={{ stroke: BORDER }} />
-              <YAxis stroke={TXT_MUTED} fontSize={11} tickLine={false} axisLine={false} width={28} />
+              <YAxis stroke={TXT_MUTED} fontSize={11} tickLine={false} axisLine={false} width={34} />
               <Tooltip content={<PbiTooltip />} />
               <Area type="monotone" dataKey="pontos" name="pontos" stroke={WHITE} strokeWidth={2.4} fill="url(#whiteFill)" />
             </AreaChart>
@@ -230,7 +238,7 @@ function CorinthiansAnalytics() {
         </Card>
       </div>
 
-      <div className="px-6 md:px-12 pb-6 grid gap-3 md:grid-cols-5" style={{ maxWidth: 1180, margin: "0 auto" }}>
+      <div className="px-6 md:px-12 pb-6 grid gap-3 md:grid-cols-5" style={{ maxWidth: 1280, margin: "0 auto" }}>
         <Card title="artilharia_da_temporada · todas_as_competições" accent={WHITE} className="md:col-span-3" style={{ minHeight: 240 }}>
           <div className="flex flex-col gap-2.5 pt-2 h-full justify-center">
             {artilheiros.map((a, i) => (
@@ -252,22 +260,44 @@ function CorinthiansAnalytics() {
           </div>
         </Card>
 
-        <Card title="publico_pagante · ultimos_jogos" accent={WHITE} className="md:col-span-2" style={{ minHeight: 240 }}>
+        <Card title="publico_pagante · ultimos_jogos_em_casa" accent={WHITE} className="md:col-span-2" style={{ minHeight: 240 }}>
           <div className="flex items-center gap-2 mb-2" style={{ color: TXT_MUTED, fontSize: 11 }}>
             <IconUsers size={13} /> Neo Química Arena
           </div>
           <ResponsiveContainer width="100%" height="85%">
-            <BarChart data={publico} margin={{ top: 6, right: 8, left: -14, bottom: 4 }}>
+            <BarChart data={publico} margin={{ top: 18, right: 8, left: 0, bottom: 4 }}>
               <XAxis dataKey="rodada" stroke={TXT_MUTED} fontSize={10} tickLine={false} axisLine={{ stroke: BORDER }} />
-              <YAxis stroke={TXT_MUTED} fontSize={10} tickLine={false} axisLine={false} width={36} />
+              <YAxis stroke={TXT_MUTED} fontSize={10} tickLine={false} axisLine={false} width={34} tickFormatter={(v) => Math.round(v / 1000) + "k"} />
               <Tooltip content={<PbiTooltip />} cursor={{ fill: "#181818" }} />
-              <Bar dataKey="pagantes" name="pagantes" fill={WHITE} opacity={0.85} radius={[2, 2, 0, 0]} />
+              <Bar dataKey="pagantes" name="pagantes" fill={WHITE} opacity={0.85} radius={[2, 2, 0, 0]}>
+            <LabelList dataKey="pagantes" position="top" fill={TXT_MUTED} fontSize={10} formatter={(v) => v.toLocaleString("pt-BR")} />
+        </Bar>
             </BarChart>
           </ResponsiveContainer>
         </Card>
       </div>
 
-      <div className="px-6 md:px-12 pb-6" style={{ maxWidth: 1180, margin: "0 auto" }}>
+            <div className="px-6 md:px-12 pb-6" style={{ maxWidth: 1280, margin: "0 auto" }}>
+        <Card title="classificacao_final · brasileirao_2026" accent={RED} style={{ minHeight: 200 }}>
+          <div className="pt-1.5">
+            <div className="grid" style={{ gridTemplateColumns: "0.4fr 1.8fr 0.7fr 0.6fr 0.6fr 0.6fr 0.7fr", fontSize: 11, borderBottom: `2px solid ${BORDER}`, paddingBottom: 6, fontWeight: 600, fontFamily: "'JetBrains Mono', monospace", color: TXT_MUTED }}>
+              <span>pos</span><span>time</span><span>pts</span><span>v</span><span>e</span><span>d</span><span>sg</span>
+            </div>
+            {classificacao.map((c, i) => (
+              <div key={i} className="grid items-center pbi-row" style={{ gridTemplateColumns: "0.4fr 1.8fr 0.7fr 0.6fr 0.6fr 0.6fr 0.7fr", fontSize: 12, padding: "8px 4px", background: c.destaque ? "#161010" : (i % 2 === 0 ? "#0F0F0F" : "transparent"), borderLeft: c.destaque ? `2px solid ${RED}` : "2px solid transparent", fontWeight: c.destaque ? 700 : 400 }}>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{c.pos}º</span>
+                <span>{c.time}</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>{c.pts}</span>
+                <span style={{ color: TXT_MUTED }}>{c.v}</span>
+                <span style={{ color: TXT_MUTED }}>{c.e}</span>
+                <span style={{ color: TXT_MUTED }}>{c.d}</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{c.sg > 0 ? `+${c.sg}` : c.sg}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+<div className="px-6 md:px-12 pb-6" style={{ maxWidth: 1280, margin: "0 auto" }}>
         <Card title="ultimos_5_jogos · clique p/ detalhar" accent={RED} style={{ minHeight: 200 }}>
           <div className="pt-1.5">
             <div className="grid" style={{ gridTemplateColumns: "1.6fr 1fr 1fr 0.7fr", fontSize: 11, borderBottom: `2px solid ${BORDER}`, paddingBottom: 6, fontWeight: 600, fontFamily: "'JetBrains Mono', monospace", color: TXT_MUTED }}>
@@ -292,7 +322,7 @@ function CorinthiansAnalytics() {
         </Card>
       </div>
 
-      <div className="px-6 md:px-12 pb-12 pt-4" style={{ maxWidth: 1180, margin: "0 auto", borderTop: `1px solid ${BORDER}` }}>
+      <div className="px-6 md:px-12 pb-12 pt-4" style={{ maxWidth: 1280, margin: "0 auto", borderTop: `1px solid ${BORDER}` }}>
         <div className="flex items-center gap-2 pt-5" style={{ fontSize: 11.5, color: TXT_MUTED, fontFamily: "'JetBrains Mono', monospace" }}>
           <IconTrophy size={13} color={RED} />
            Brasileirão: dados reais (CBF, 2026) · demais competições: ilustrativos
