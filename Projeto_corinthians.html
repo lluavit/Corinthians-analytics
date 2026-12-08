@@ -40,32 +40,16 @@ const IconTerminal = (p) => <Icon {...p} d="M4 17l6-6-6-6M12 19h8" />;
 
 
 const competicoes = {
-  brasileirao: { label: "Brasileirão", jogos: 14, vitorias: 9, empates: 3, derrotas: 2, golsPro: 24, golsContra: 14, pontos: 30 },
+  brasileirao: { label: "Brasileirão", jogos: 38, vitorias: 12, empates: 11, derrotas: 15, golsPro: 47, golsContra: 44, pontos: 47 },
   copadobrasil: { label: "Copa do Brasil", jogos: 4, vitorias: 3, empates: 0, derrotas: 1, golsPro: 8, golsContra: 4, pontos: 9 },
   libertadores: { label: "Libertadores", jogos: 6, vitorias: 3, empates: 2, derrotas: 1, golsPro: 9, golsContra: 6, pontos: 11 },
 };
 
-const pontosPorRodada = [
-  { rodada: "R1", pontos: 3 }, { rodada: "R2", pontos: 6 }, { rodada: "R3", pontos: 7 },
-  { rodada: "R4", pontos: 10 }, { rodada: "R5", pontos: 13 }, { rodada: "R6", pontos: 16 },
-  { rodada: "R7", pontos: 17 }, { rodada: "R8", pontos: 20 }, { rodada: "R9", pontos: 20 },
-  { rodada: "R10", pontos: 23 }, { rodada: "R11", pontos: 26 }, { rodada: "R12", pontos: 27 },
-  { rodada: "R13", pontos: 30 }, { rodada: "R14", pontos: 30 },
-];
+const pontosPorRodada = [   { rodada: "R1", pontos: 0 }, { rodada: "R2", pontos: 3 }, { rodada: "R3", pontos: 6 },   { rodada: "R4", pontos: 7 }, { rodada: "R5", pontos: 7 }, { rodada: "R6", pontos: 8 },   { rodada: "R7", pontos: 9 }, { rodada: "R8", pontos: 10 }, { rodada: "R9", pontos: 10 },   { rodada: "R10", pontos: 10 }, { rodada: "R11", pontos: 11 }, { rodada: "R12", pontos: 12 },   { rodada: "R13", pontos: 15 }, { rodada: "R14", pontos: 15 }, { rodada: "R15", pontos: 18 },   { rodada: "R16", pontos: 18 }, { rodada: "R17", pontos: 21 }, { rodada: "R18", pontos: 24 },   { rodada: "R19", pontos: 27 }, { rodada: "R20", pontos: 28 }, { rodada: "R21", pontos: 29 },   { rodada: "R22", pontos: 32 }, { rodada: "R23", pontos: 32 }, { rodada: "R24", pontos: 32 },   { rodada: "R25", pontos: 32 }, { rodada: "R26", pontos: 32 }, { rodada: "R27", pontos: 32 },   { rodada: "R28", pontos: 32 }, { rodada: "R29", pontos: 32 }, { rodada: "R30", pontos: 32 },   { rodada: "R31", pontos: 33 }, { rodada: "R32", pontos: 33 }, { rodada: "R33", pontos: 36 },   { rodada: "R34", pontos: 37 }, { rodada: "R35", pontos: 40 }, { rodada: "R36", pontos: 41 },   { rodada: "R37", pontos: 44 }, { rodada: "R38", pontos: 47 }, ];
 
-const artilheiros = [
-  { nome: "Atacante A", gols: 9, partidas: 14 },
-  { nome: "Meia B", gols: 5, partidas: 13 },
-  { nome: "Ponta C", gols: 4, partidas: 12 },
-  { nome: "Atacante D", gols: 3, partidas: 8 },
-  { nome: "Volante E", gols: 2, partidas: 14 },
-];
+const artilheiros = [ { nome: "Yuri Alberto", gols: 11, partidas: 40 }, { nome: "Kaio César", gols: 10, partidas: 39 }, { nome: "Gustavo Henrique", gols: 9, partidas: 54 }, { nome: "Matheus Bidu", gols: 6, partidas: 54 }, { nome: "André Luiz", gols: 6, partidas: 44 }, ];
 
-const resultados = [
-  { id: "V", nome: "Vitórias", valor: 9 },
-  { id: "E", nome: "Empates", valor: 3 },
-  { id: "D", nome: "Derrotas", valor: 2 },
-];
+const resultados = [ { id: "V", nome: "Vitórias", valor: 12 }, { id: "E", nome: "Empates", valor: 11 }, { id: "D", nome: "Derrotas", valor: 15 }, ];
 
 const publico = [
   { rodada: "R9", pagantes: 38400 }, { rodada: "R10", pagantes: 41200 },
@@ -73,13 +57,7 @@ const publico = [
   { rodada: "R13", pagantes: 44700 }, { rodada: "R14", pagantes: 48900 },
 ];
 
-const ultimosJogos = [
-  { adversario: "Adversário 1", competicao: "Brasileirão", placar: "2 x 0", resultado: "V", publico: 44700 },
-  { adversario: "Adversário 2", competicao: "Libertadores", placar: "1 x 1", resultado: "E", publico: 38200 },
-  { adversario: "Adversário 3", competicao: "Brasileirão", placar: "3 x 1", resultado: "V", publico: 48900 },
-  { adversario: "Adversário 4", competicao: "Copa do Brasil", placar: "0 x 1", resultado: "D", publico: 29500 },
-  { adversario: "Adversário 5", competicao: "Brasileirão", placar: "2 x 1", resultado: "V", publico: 41200 },
-];
+const ultimosJogos = [ { adversario: "São Paulo", competicao: "Brasileirão", placar: "0 x 0", resultado: "E", estadio: "Vila Belmiro" }, { adversario: "Botafogo", competicao: "Brasileirão", placar: "4 x 0", resultado: "V", estadio: "Neo Química Arena" }, { adversario: "Atlético-MG", competicao: "Brasileirão", placar: "1 x 1", resultado: "E", estadio: "Arena MRV" }, { adversario: "Grêmio", competicao: "Brasileirão", placar: "3 x 1", resultado: "V", estadio: "Neo Química Arena" }, { adversario: "Remo", competicao: "Brasileirão", placar: "0 x 3", resultado: "V", estadio: "Mangueirão" }, ];
 
 const BG = "#050505";
 const PANEL = "#0D0D0D";
@@ -171,7 +149,7 @@ function CorinthiansAnalytics() {
           <LogoSlot logoUrl={logoUrl} onUpload={handleLogoUpload} onClear={() => setLogoUrl(null)} />
           <div>
             <h1 style={{ fontSize: "clamp(1.8rem, 4vw, 2.7rem)", fontWeight: 500, lineHeight: 1.15, color: WHITE }}>Corinthians Analytics</h1>
-            <p style={{ marginTop: 6, maxWidth: 560, fontSize: 14.5, color: TXT_MUTED }}>Desempenho por competição, evolução na tabela e artilharia da temporada.</p>
+            <p style={{ marginTop: 6, maxWidth: 560, fontSize: 14.5, color: TXT_MUTED }}>Desempenho por competição, evolução na tabela e artilharia da temporada. 12º lugar no Brasileirão 2026, com vaga na Sul-Americana.</p>
           </div>
         </div>
 
@@ -253,7 +231,7 @@ function CorinthiansAnalytics() {
       </div>
 
       <div className="px-6 md:px-12 pb-6 grid gap-3 md:grid-cols-5" style={{ maxWidth: 1180, margin: "0 auto" }}>
-        <Card title="artilharia_da_temporada · clique p/ detalhar" accent={WHITE} className="md:col-span-3" style={{ minHeight: 240 }}>
+        <Card title="artilharia_da_temporada · todas_as_competições" accent={WHITE} className="md:col-span-3" style={{ minHeight: 240 }}>
           <div className="flex flex-col gap-2.5 pt-2 h-full justify-center">
             {artilheiros.map((a, i) => (
               <div key={a.nome}>
@@ -305,7 +283,7 @@ function CorinthiansAnalytics() {
                 </div>
                 {jogoAtivo === i && (
                   <div style={{ fontSize: 10.5, color: TXT_MUTED, fontFamily: "'JetBrains Mono', monospace", padding: "2px 4px 6px" }}>
-                    público pagante: {j.publico.toLocaleString("pt-BR")}
+                    estádio: {j.estadio}
                   </div>
                 )}
               </div>
@@ -317,7 +295,7 @@ function CorinthiansAnalytics() {
       <div className="px-6 md:px-12 pb-12 pt-4" style={{ maxWidth: 1180, margin: "0 auto", borderTop: `1px solid ${BORDER}` }}>
         <div className="flex items-center gap-2 pt-5" style={{ fontSize: 11.5, color: TXT_MUTED, fontFamily: "'JetBrains Mono', monospace" }}>
           <IconTrophy size={13} color={RED} />
-           Dados ilustrativos, não representam resultados reais
+           Brasileirão: dados reais (CBF, 2026) · demais competições: ilustrativos
         </div>
       </div>
     </div>
