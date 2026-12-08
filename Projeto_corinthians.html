@@ -411,10 +411,11 @@ style.innerHTML = `
     .md\\:px-12 { padding-left: 48px; padding-right: 48px; }
     .md\\:pt-12 { padding-top: 48px; }
     .md\\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0,1fr)); }
+    .md\\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
     .md\\:col-span-3 { grid-column: span 3 / span 3; }
     .md\\:col-span-2 { grid-column: span 2 / span 2; }
   }
-  @media (max-width: 767px) { .grid.md\\:grid-cols-5 { grid-template-columns: 1fr; } }
+  @media (max-width: 767px) { .grid.md\\:grid-cols-5, .grid.md\\:grid-cols-3 { grid-template-columns: 1fr; } }
   @keyframes pbiPulse { 0% { opacity:1; transform:scale(1);} 50% {opacity:.35; transform:scale(1.5);} 100% {opacity:1; transform:scale(1);} }
   .pbi-live-dot { animation: pbiPulse 1.7s infinite ease-in-out; }
   .pbi-card { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
